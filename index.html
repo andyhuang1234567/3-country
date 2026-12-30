@@ -539,10 +539,10 @@ function nclear(){cancelAnimationFrame(nraf);ntimers.forEach(clearTimeout);ntime
 function nstat(t){$('ns').textContent=t}
 function mini(s){
   nclear();show('mini');mgBg('mini',s.bg);$('nres').classList.remove('on');
-  $('nt').textContent=s.title;$('nh').textContent=s.hint;nstat('');
+  $('nt').textContent=s.title;$('nh').textContent=s.hint;$('nh').style.display='';nstat('');
   N={s,over:false};const G=({words,mash,dir,react,whack,vane,quiz,riddle,bbq,ride,rps,duel,cups,cards:drawCards,math,fire,eat})[s.g];
   if(ACTION.includes(s.g)){gateOn();na().innerHTML='<div class="gate"><button class="btn big" id="ggo">▶ 開始</button><p>按下「開始」才會開始計時</p></div>';
-    $('ggo').onclick=()=>{if(N.over)return;gateOff();G(s)}}
+    $('ggo').onclick=()=>{if(N.over)return;gateOff();$('nh').style.display='none';$('mini').scrollTop=0;G(s)}}
   else G(s);
 }
 const ACTION=['bbq','duel','vane','fire','eat','whack','mash','react','dir','ride'];
@@ -732,7 +732,7 @@ function cups(s){
     for(let k=0;k<swp(N.win);k++){if(N.over)return;let a=Math.floor(Math.random()*3),b=(a+1+Math.floor(Math.random()*2))%3;
       const t=N.pos[a];N.pos[a]=N.pos[b];N.pos[b]=t;place();sfx('turn');await W(d+40)}
     if(N.over)return;N.st='pick';say('曹操：「請。」');};
-  gateOn();$('cgo').onclick=()=>{if(gating)gateOff();round()};
+  gateOn();$('cgo').onclick=()=>{if(gating){gateOff();$('nh').style.display='none';$('mini').scrollTop=0}round()};
   na().querySelector('.cupst').onclick=async e=>{const c=e.target.closest('.cup');if(!c||N.st!=='pick'||N.over)return;N.st='reveal';
     const i=+c.dataset.c;c.classList.add('up','pick');ball.style.visibility='visible';cs.forEach(x=>x.style.transitionDuration='');
     if(i===N.ball){N.win++;sfx('ok');upd();say(['曹操：「嗯……眼力不錯。」','曹操放下酒杯：「再來，這次快一點。」','曹操大笑：「好！今天下英雄，唯使君與操耳！」'][Math.min(N.win-1,2)]);
@@ -1088,13 +1088,13 @@ function qshow(){
 let Hd=null,hraf=0;
 function hide(s){
   show('hide');mgBg('hide',s.bg);$('hres').classList.remove('on');
-  $('ht').textContent=s.title;$('hh').textContent=s.hint;
+  $('ht').textContent=s.title;$('hh').textContent=s.hint;$('hh').style.display='';
   $('dz').style.backgroundImage='url(media/p'+CARD['董卓'].f.slice(1)+'.jpg)';
   Hd={s,t:s.time,p:0,state:'away',st:2.2,hold:false,watchT:0,last:performance.now(),over:false};
   setDz();cancelAnimationFrame(hraf);$('htm').textContent=s.time+' 秒';$('hfill').style.width='0%';
   $('hbtn').style.display='none';$('hgate').style.display='';gateOn();
 }
-$('hgo').onclick=()=>{if(!Hd||Hd.over)return;$('hgate').style.display='none';$('hbtn').style.display='';gateOff();Hd.last=performance.now();hraf=requestAnimationFrame(hloop)};
+$('hgo').onclick=()=>{if(!Hd||Hd.over)return;$('hgate').style.display='none';$('hh').style.display='none';$('hide').scrollTop=0;$('hbtn').style.display='';gateOff();Hd.last=performance.now();hraf=requestAnimationFrame(hloop)};
 function setDz(){const d=$('dz');d.className=Hd.state;$('ds').textContent={away:'董卓：背對著你',warn:'董卓：好像要轉頭了……',watch:'董卓：正在看！'}[Hd.state];$('ds').style.color={away:'#9fd8a8',warn:'#ffbf3a',watch:'#ff8c6e'}[Hd.state]}
 function hloop(now){
   if(!Hd||Hd.over)return;const dt=Math.min(.05,(now-Hd.last)/1000);Hd.last=now;
