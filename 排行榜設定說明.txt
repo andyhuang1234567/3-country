@@ -21,10 +21,11 @@ create table public.scores (
 alter table public.scores enable row level security;
 create policy "anyone can read"  on public.scores for select to anon using (true);
 create policy "anyone can add"   on public.scores for insert to anon with check (true);
+grant select, insert on public.scores to anon;
 
 3. 左邊選單點「Project Settings」→「API」，複製兩個值：
    - Project URL（像 https://abcdxyz.supabase.co）
-   - anon public key（很長一串，以 eyJ 開頭；這把是公開用的，可以放在網頁裡）
+   - anon public key 或 Publishable key（以 eyJ 或 sb_publishable_ 開頭；這把是公開用的，可以放在網頁裡）
 
 二、把兩個值貼進 config.js
 用記事本打開遊戲資料夾裡的 config.js，改成：
@@ -35,7 +36,8 @@ window.LB_CONFIG = {
 存檔。
 
 三、把遊戲放上一般網站，給客戶一個網址
-最簡單的方法是 Netlify Drop（免費、免安裝）：
+目前遊戲放在 GitHub Pages：https://andyhuang1234567.github.io/3-country/
+另一個方法是 Netlify Drop（免費、免安裝）：
 1. 打開 https://app.netlify.com/drop ，註冊或登入。
 2. 把整個「天下英雄互動劇情」資料夾（裡面要有 index.html、config.js、data.js、media）拖進網頁。
 3. 上傳完會給一個網址，例如 https://xxxx.netlify.app ，客戶用手機或電腦打開就能玩。
