@@ -779,13 +779,13 @@ function math(s){
     return{say:'孫權：「最後一題，看看你算不算得出草船上的箭。」',ans,d:[ans+d,ans-1,ans+1,ans-d],
       pic:'<div class="ships">'+seq.map((n,i)=>'<div><div class="ar">'+rep('🏹',n)+'</div><div class="sh">⛵</div><small>第 '+(i+1)+' 艘・'+n+' 枝</small></div>').join('')+'<div><div class="ar" style="font-size:28px;font-weight:900">？</div><div class="sh">⛵</div><small>第 4 艘</small></div></div>',
       q:'草船借箭，每艘船插的箭照規律越來越多。第 4 艘船會插幾枝箭？'}};
-  const show=()=>{const Q=make(N.k);N.q=Q;
+  const show=()=>{if(gating)gateOff();const Q=make(N.k);N.q=Q;
     const opts=[Q.ans];for(const x of Q.d){if(opts.length>=3)break;if(x>0&&!opts.includes(x))opts.push(x)}
     for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
     $('mq').innerHTML='<div class="pic">'+Q.pic+'</div><p class="q">第 '+(N.k+1)+' 題：'+esc(Q.q)+'</p><div class="opts">'+opts.map(o=>'<button data-v="'+o+'">'+o+'</button>').join('')+'</div>';
     say(Q.say);nstat('答對 '+N.k+'／3 題');N.lock=0};
   $('mq').onclick=e=>{const b=e.target.closest('.opts button');if(!b||N.over||N.lock||b.classList.contains('no'))return;
-    if(+b.dataset.v===N.q.ans){N.lock=1;b.classList.add('yes');sfx('ok');N.k++;nstat('答對 '+N.k+'／3 題');
+    if(+b.dataset.v===N.q.ans){N.lock=1;b.classList.add('yes');sfx('ok');gateOn();N.k++;nstat('答對 '+N.k+'／3 題');
       say(['孫權：「……算得挺快。」','孫權：「看來這帳是賴不掉了。」','孫權：「好！這個盟友，東吳收了！」'][N.k-1]);
       ntimers.push(setTimeout(()=>{if(N.over)return;N.k>=3?nwin():show()},1100))}
     else{b.classList.add('no');wrong++;sfx('bad');say('孫權搖頭：「玄德，再算一次。」（加罰 3 秒）')}};
@@ -1069,8 +1069,8 @@ function rshow(){
   na().innerHTML='<div class="said" style="white-space:pre-line">'+esc(q.q)+'</div><div class="qopt">'+q.a.map((a,i)=>'<button data-i="'+i+'">'+esc(a)+'</button>').join('')+'</div><div id="rfb" style="min-height:1.6em"></div>';
   nstat(s.qs.length>1?'第 '+(N.i+1)+'／'+s.qs.length+' 題':'');
   na().querySelector('.qopt').onclick=e=>{const b=e.target.closest('button');if(!b||N.over||N.wait)return;
-    if(+b.dataset.i===q.ok){sfx('ok');N.wait=1;if(N.i+1>=s.qs.length)gateOn();$('rfb').innerHTML='<p style="margin:0 0 12px;color:#9fd8a8">答對！'+esc(q.why)+'</p><button class="btn" id="rgo">'+(N.i+1<s.qs.length?'下一題 ›':'繼續 ›')+'</button>';
-      $('rgo').onclick=()=>{N.wait=0;N.i++;if(N.i>=s.qs.length)nwin();else rshow()}}
+    if(+b.dataset.i===q.ok){sfx('ok');N.wait=1;gateOn();$('rfb').innerHTML='<p style="margin:0 0 12px;color:#9fd8a8">答對！'+esc(q.why)+'</p><button class="btn" id="rgo">'+(N.i+1<s.qs.length?'下一題 ›':'繼續 ›')+'</button>';
+      $('rgo').onclick=()=>{N.wait=0;N.i++;if(N.i>=s.qs.length)nwin();else{gateOff();rshow()}}}
     else{sfx('bad');wrong++;b.disabled=true;b.style.opacity=.4;$('rfb').innerHTML='<p style="margin:0;color:#ff9b7d">'+esc(s.no)+'</p>'}};
 }
 // 舌戰群儒: timed rebuttals
@@ -1131,11 +1131,11 @@ function sortG(s){
   const pool=CAST.slice().sort(()=>Math.random()-.5).slice(0,s.n);
   So={s,pool,i:0,ok:0,lock:0};sShow();
 }
-function sShow(){const c=So.pool[So.i];$('scard').style.backgroundImage='url(media/p'+c.f.slice(1)+'.jpg)';$('sname').textContent=c.n;$('sfb').textContent='';$('sct').textContent='第 '+(So.i+1)+'／'+So.s.n+' 位';$('sok').textContent='答對 '+So.ok}
+function sShow(){if(gating)gateOff();const c=So.pool[So.i];$('scard').style.backgroundImage='url(media/p'+c.f.slice(1)+'.jpg)';$('sname').textContent=c.n;$('sfb').textContent='';$('sct').textContent='第 '+(So.i+1)+'／'+So.s.n+' 位';$('sok').textContent='答對 '+So.ok}
 $('sbtns').onclick=e=>{
   const b=e.target.closest('button');if(!b||!So||So.lock)return;
   const c=So.pool[So.i],ok=b.dataset.k===c.k;
-  if(ok){So.ok++;sfx('ok');$('sfb').textContent='沒錯！'+c.n+'是'+c.k+'的人';$('sfb').style.color='#9fd8a8'}
+  if(ok){So.ok++;sfx('ok');gateOn();$('sfb').textContent='沒錯！'+c.n+'是'+c.k+'的人';$('sfb').style.color='#9fd8a8'}
   else{sfx('bad');$('sfb').textContent='不對喔，'+c.n+'屬於'+c.k;$('sfb').style.color='#ff8c6e'}
   $('sok').textContent='答對 '+So.ok;So.lock=1;
   setTimeout(()=>{So.lock=0;So.i++;
