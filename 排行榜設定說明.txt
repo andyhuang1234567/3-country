@@ -1,0 +1,53 @@
+《天下英雄互動劇情》線上排行榜設定說明
+================================================
+
+遊戲現在已經會記錄姓名和成績。config.js 沒有設定時，排行榜只存在每台裝置上。
+照下面三步設定好，所有玩家就共用同一個線上排行榜，不需要 Claude 帳號。
+
+一、建立免費的成績資料庫（Supabase，約 10 分鐘）
+1. 到 https://supabase.com 註冊，按「New project」建立專案（地區選 Singapore 或 Tokyo）。
+2. 左邊選單點「SQL Editor」，把下面整段貼上，按「Run」：
+
+create table public.scores (
+  id bigint generated always as identity primary key,
+  pid text not null check (char_length(pid) between 4 and 40),
+  run text not null default '' check (char_length(run) <= 40),
+  name text not null check (char_length(name) between 1 and 12),
+  level text not null check (char_length(level) <= 8),
+  ms integer not null check (ms between 1000 and 3600000),
+  wrong integer not null default 0 check (wrong between 0 and 500),
+  created_at timestamptz not null default now()
+);
+alter table public.scores enable row level security;
+create policy "anyone can read"  on public.scores for select to anon using (true);
+create policy "anyone can add"   on public.scores for insert to anon with check (true);
+
+3. 左邊選單點「Project Settings」→「API」，複製兩個值：
+   - Project URL（像 https://abcdxyz.supabase.co）
+   - anon public key（很長一串，以 eyJ 開頭；這把是公開用的，可以放在網頁裡）
+
+二、把兩個值貼進 config.js
+用記事本打開遊戲資料夾裡的 config.js，改成：
+window.LB_CONFIG = {
+  url: "https://abcdxyz.supabase.co",
+  key: "eyJ……貼上 anon public key……"
+};
+存檔。
+
+三、把遊戲放上一般網站，給客戶一個網址
+最簡單的方法是 Netlify Drop（免費、免安裝）：
+1. 打開 https://app.netlify.com/drop ，註冊或登入。
+2. 把整個「天下英雄互動劇情」資料夾（裡面要有 index.html、config.js、data.js、media）拖進網頁。
+3. 上傳完會給一個網址，例如 https://xxxx.netlify.app ，客戶用手機或電腦打開就能玩。
+   可以在 Site settings 把網址改成好記的名字，也可以把網址做成 QR Code 放在活動現場。
+
+其他說明
+- 序章選國家不計成績，從第一回開始計時；計時只算作答和小遊戲，影片時間不算；選擇題選錯每次加罰 3 秒。
+- 每回排行榜和總排行榜都顯示前 10 名；同一位玩家只取最快的成績。
+- 玩家在目錄按「重新挑戰」可以整個重玩，通關進度和卡冊歸零，從序章重新開始；總排行取他最快的一輪。
+  現場多位客戶輪流用同一台裝置時，按「重新挑戰」→「換一位玩家」，成績才不會混在一起。
+- 同一支手機算同一位玩家；換手機玩會被當成新玩家。
+- 要清空排行榜（例如正式活動開始前），到 Supabase 的「SQL Editor」執行：
+  truncate table public.scores;
+- 這種公開排行榜沒有帳號驗證，懂程式的人理論上能送假成績。
+  若發現異常成績，可以到 Supabase 的「Table Editor」→ scores 直接刪掉那一列。
