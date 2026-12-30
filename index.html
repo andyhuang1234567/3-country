@@ -429,7 +429,7 @@ const CFG=window.LB_CONFIG||{},ONLINE=!!(CFG.url&&CFG.key);
 let PID=(()=>{try{let p=localStorage.getItem('txyx-pid');if(!p){p=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('txyx-pid',p)}return p}catch(e){return 'anon'+Math.random().toString(36).slice(2)}})();
 function localRows(){try{return JSON.parse(localStorage.getItem('txyx-scores')||'[]')}catch(e){return[]}}
 function localPush(r){const a=localRows();a.push(Object.assign({created_at:new Date().toISOString()},r));try{localStorage.setItem('txyx-scores',JSON.stringify(a.slice(-3000)))}catch(e){}}
-const AUTH=()=>({apikey:CFG.key,Authorization:'Bearer '+CFG.key});
+const AUTH=()=>CFG.key.startsWith('eyJ')?{apikey:CFG.key,Authorization:'Bearer '+CFG.key}:{apikey:CFG.key}; // new sb_publishable_ keys go in apikey only
 async function lbSave(r){
   localPush(r);
   if(!ONLINE)return 'local';
