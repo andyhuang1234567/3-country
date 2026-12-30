@@ -1069,7 +1069,7 @@ function rshow(){
   na().innerHTML='<div class="said" style="white-space:pre-line">'+esc(q.q)+'</div><div class="qopt">'+q.a.map((a,i)=>'<button data-i="'+i+'">'+esc(a)+'</button>').join('')+'</div><div id="rfb" style="min-height:1.6em"></div>';
   nstat(s.qs.length>1?'第 '+(N.i+1)+'／'+s.qs.length+' 題':'');
   na().querySelector('.qopt').onclick=e=>{const b=e.target.closest('button');if(!b||N.over||N.wait)return;
-    if(+b.dataset.i===q.ok){sfx('ok');N.wait=1;$('rfb').innerHTML='<p style="margin:0 0 12px;color:#9fd8a8">答對！'+esc(q.why)+'</p><button class="btn" id="rgo">'+(N.i+1<s.qs.length?'下一題 ›':'繼續 ›')+'</button>';
+    if(+b.dataset.i===q.ok){sfx('ok');N.wait=1;if(N.i+1>=s.qs.length)gateOn();$('rfb').innerHTML='<p style="margin:0 0 12px;color:#9fd8a8">答對！'+esc(q.why)+'</p><button class="btn" id="rgo">'+(N.i+1<s.qs.length?'下一題 ›':'繼續 ›')+'</button>';
       $('rgo').onclick=()=>{N.wait=0;N.i++;if(N.i>=s.qs.length)nwin();else rshow()}}
     else{sfx('bad');wrong++;b.disabled=true;b.style.opacity=.4;$('rfb').innerHTML='<p style="margin:0;color:#ff9b7d">'+esc(s.no)+'</p>'}};
 }
