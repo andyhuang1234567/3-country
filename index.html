@@ -361,7 +361,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #lbList li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #1d3a4a}
 #lbList li b{font-size:20px;color:var(--gold);text-align:center}
 #lbList li .t{font-weight:900;font-variant-numeric:tabular-nums}
-#lbList li.me{background:rgba(224,187,110,.12)}
+#lbList li.me{background:linear-gradient(90deg,#e0bb6e,#c9973e);color:#1b1408;border-radius:10px;border-bottom-color:transparent}#lbList li.me b,#lbList li.me small{color:#1b1408}
+#lbMe{margin-top:14px;padding:12px 14px;border:2px dashed var(--gold);border-radius:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}#lbMe b{color:var(--gold);font-size:18px}#lbMe .t{font-weight:900;font-variant-numeric:tabular-nums}
 #lbList small{display:block;color:var(--fog);font-size:13px}
 #lbNote{color:var(--fog);font-size:14px;margin-top:14px}
 #tbar{position:absolute;top:10px;right:max(3vw,10px);z-index:5;padding:4px 12px;border-radius:999px;background:rgba(6,18,26,.75);border:1px solid rgba(224,187,110,.6);color:var(--gold);font-size:15px;font-variant-numeric:tabular-nums;display:none}
@@ -391,6 +392,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div id="lbIn">
     <div class="tabs" id="lbTabs"></div>
     <ol id="lbList"></ol>
+    <div id="lbMe" style="display:none"></div>
     <p id="lbNote"></p>
   </div>
 </section>
@@ -1272,9 +1274,10 @@ async function openLb(tab){
   $('lbList').innerHTML='<li><span></span><span>讀取中……</span><span></span></li>';
   const rows=await lbRows(tab==='all'?null:tab);
   if(lbTab!==tab)return;
-  if(!rows){$('lbList').innerHTML='';$('lbNote').textContent='暫時連不上排行榜，請稍後再試。';return}
-  const list=(tab==='all'?totals(rows):bestBy(rows)).slice(0,10);
-  $('lbList').innerHTML=list.length?list.map((r,i)=>'<li class="'+(r.pid===PID?'me':'')+'"><b>'+(i+1)+'</b><span>'+esc(r.name)+(r.wrong?'<small>選錯 '+r.wrong+' 次</small>':'')+'</span><span class="t">'+fmt(r.ms)+'</span></li>').join(''):'<li><span></span><span>'+(tab==='all'?'還沒有人通關第一回到尾聲。':'這一回還沒有成績，搶第一名吧！')+'</span><span></span></li>';
+  if(!rows){$('lbList').innerHTML='';$('lbMe').style.display='none';$('lbNote').textContent='暫時連不上排行榜，請稍後再試。';return}
+  const all=(tab==='all'?totals(rows):bestBy(rows)),list=all.slice(0,10),mi=all.findIndex(r=>r.pid===PID);
+  $('lbList').innerHTML=list.length?list.map((r,i)=>'<li class="'+(r.pid===PID?'me':'')+'"><b>'+(i+1)+'</b><span>'+esc(r.name)+(r.pid===PID?'（你）':'')+(r.wrong?'<small>選錯 '+r.wrong+' 次</small>':'')+'</span><span class="t">'+fmt(r.ms)+'</span></li>').join(''):'<li><span></span><span>'+(tab==='all'?'還沒有人通關第一回到尾聲。':'這一回還沒有成績，搶第一名吧！')+'</span><span></span></li>';
+  const me=$('lbMe');if(mi>=10){const r=all[mi];me.innerHTML='<span>你的排名</span><span><b>第 '+(mi+1)+' 名</b>　'+esc(r.name)+'</span><span class="t">'+fmt(r.ms)+'</span>';me.style.display=''}else me.style.display='none';
   $('lbNote').textContent=(tab==='all'?'總成績＝同一輪第一回到尾聲 10 回的成績加總。':'同一位玩家只取最快的一次。')+(ONLINE?'這是線上排行榜，所有玩家共用。':'這是本機排行榜，只記錄在這台裝置上玩過的玩家。');
 }
 $('lbTabs').onclick=e=>{const b=e.target.closest('button');if(b)openLb(b.dataset.k)};
