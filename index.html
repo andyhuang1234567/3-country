@@ -545,7 +545,7 @@ function mini(s){
     $('ggo').onclick=()=>{if(N.over)return;gateOff();$('nh').style.display='none';$('mini').scrollTop=0;G(s)}}
   else G(s);
 }
-const ACTION=['bbq','duel','vane','fire','eat','whack','mash','react','dir','ride'];
+const ACTION=['bbq','duel','vane','fire','eat','whack','mash','react','dir','ride','cards','math'];
 let gating=false;
 function gateOn(){gating=true;tLive(false);$('tbar').classList.remove('on')}
 function gateOff(){gating=false;tLive(true);if(inLv)$('tbar').classList.add('on')}
@@ -751,7 +751,7 @@ function drawCards(s){
     N.deck=deck;
     $('dk').innerHTML=deck.map((c,i)=>'<button class="cd" data-i="'+i+'" aria-label="第 '+(i+1)+' 張牌"><i><b>吳</b>'+(c.rest?'<em class="rest"><small>😴</small>終於可以<br>休息了</em>':'<em style="background-image:url(media/p'+CARD[c.w].f.slice(1)+'.jpg)"><span>'+esc(c.w)+'</span></em>')+'</i></button>').join('');
     const dk=$('dk');dk.classList.remove('shuf');dk.offsetWidth;dk.classList.add('shuf');sfx('turn');
-    nstat('已抽 0／3 張');say('孫權：「今晚……讓老天決定吧。」抽 3 張牌，抽到「終於可以休息了」就能睡個好覺。')};
+    nstat('已抽 0／3 張');say('孫權：「今晚……讓老天決定吧。」')};
   $('dk').onclick=e=>{const c=e.target.closest('.cd');if(!c||N.over||N.done||c.classList.contains('open'))return;
     c.classList.add('open');N.n++;const card=N.deck[+c.dataset.i];nstat('已抽 '+N.n+'／3 張');
     if(card.rest){N.done=1;sfx('ok');say('孫權：「終於……可以休息了。」（倒頭就睡）');ntimers.push(setTimeout(nwin,1400));return}
