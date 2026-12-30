@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>天下英雄互動劇情</title>
-<meta name="claude:search" content="三國互動劇情遊戲，共十二回，從序章群雄登場到尾聲阿斗接掌天下。每回播放劇情片段，玩家在關鍵時刻替角色做選擇，並挑戰接箭、時機、躲貓貓、陣營配對等小遊戲，過關收集角色卡、填滿卡冊。深夜江霧配金色宋體字的古風畫面，類似視覺小說加小遊戲合集。">
+<meta name="claude:search" content="三國互動劇情遊戲，共十一回，從序章群雄登場到尾聲阿斗接掌天下。每回播放劇情片段，玩家在關鍵時刻替角色做選擇，並挑戰接箭、時機、躲貓貓、陣營配對等小遊戲，過關收集角色卡、填滿卡冊。深夜江霧配金色宋體字的古風畫面，類似視覺小說加小遊戲合集。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div id="hero"><div class="in">
     <p class="k">2027 建友會之天下英雄・互動劇情</p>
     <h1>天下英雄</h1>
-    <p>從群雄登場到阿斗接掌天下，十二回劇情由你來演。選對台詞、闖過小遊戲，收集 62 位英雄的角色卡。</p>
+    <p>從群雄登場到阿斗接掌天下，十一回劇情由你來演。選對台詞、闖過小遊戲，收集 62 位英雄的角色卡。</p>
     <div class="row"><button class="btn" id="cont">從序章開始</button><button class="btn ghost" id="openLb">排行榜</button><button class="btn ghost" id="openAlbum">卡冊</button><button class="btn ghost" id="openRules">規則</button><button class="btn ghost" id="restart">重新挑戰</button></div><p id="prog" style="margin:12px 0 0"></p><div id="rsBox" style="display:none;margin-top:14px;padding:16px;border:1px solid var(--gold);border-radius:14px;background:rgba(6,18,26,.85)"><p style="margin:0 0 6px;font-weight:900;color:var(--gold)">確定要重新挑戰嗎？</p><p style="margin:0 0 12px;font-size:15px">通關進度和卡冊收集都會歸零，從序章重新開始；第一回到尾聲共 11 回全部重新通關，才算一筆新的總成績。之前的成績仍會保留在排行榜，總排行只取你最快的一輪。</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="rsYes">確定，重新挑戰</button><button class="btn ghost" id="rsNew">換一位玩家</button><button class="btn ghost" id="rsNo">取消</button></div></div>
   </div></div>
   <div id="chs"><h2>章回</h2><div id="grid"></div></div>
@@ -376,7 +376,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
       <li>選擇題（包含腦筋急轉彎、推理題、舌戰群儒）<b>每選錯一次，加罰 3 秒</b>。</li>
       <li>小遊戲失敗可以重玩，<b>重玩花的時間也算進成績</b>。</li>
       <li>每一回過關都會記錄成績；同一回玩很多次，<b>只取你最快的一次</b>。</li>
-      <li><b>序章選國家不計成績</b>，從第一回開始計時。第一回到尾聲共 11 回全部通關，才會進入<b>「總排行」</b>，總成績是同一輪 11 回成績的加總。</li>
+      <li><b>序章選國家不計成績</b>，從第一回開始計時。第一回到尾聲共 10 回全部通關，才會進入<b>「總排行」</b>，總成績是同一輪 10 回成績的加總。</li>
       <li>中途按「離開本回」，這一回<b>不會記錄成績</b>。</li>
       <li>想整個重玩，在目錄按<b>「重新挑戰」</b>，從序章重新開始，通關進度和卡冊都會歸零；總排行只取你<b>最快的一輪</b>。不同客戶輪流用同一台裝置時，請按「重新挑戰」→<b>「換一位玩家」</b>。</li>
     </ol>
@@ -451,7 +451,7 @@ function home(){
   show('home');
   $('grid').innerHTML=LV.map((l,i)=>'<button class="lv" data-i="'+i+'" style="background-image:url(media/'+l.bg+'.jpg)">'+(S.done[l.id]?'<span class="done">已通關</span>':'')+'<small>'+l.no+'</small><b>'+l.name+'</b></button>').join('');
   const nd=LV.filter(l=>S.done[l.id]).length,first=LV.findIndex(l=>!S.done[l.id]);
-  $('prog').textContent=(S.name?'玩家：'+S.name+'・':'')+'已通關 '+nd+'／12 回・卡冊 '+S.cards.length+'／62';inLv=false;
+  $('prog').textContent=(S.name?'玩家：'+S.name+'・':'')+'已通關 '+nd+'／'+LV.length+' 回・卡冊 '+S.cards.length+'／62';inLv=false;
   $('cont').textContent=nd===0?'從序章開始':first<0?'再玩一次序章':'繼續：'+LV[first].no+' '+LV[first].name;
   $('cont').dataset.i=first<0?0:first;
 }
@@ -1275,7 +1275,7 @@ async function openLb(tab){
   if(!rows){$('lbList').innerHTML='';$('lbNote').textContent='暫時連不上排行榜，請稍後再試。';return}
   const list=(tab==='all'?totals(rows):bestBy(rows)).slice(0,10);
   $('lbList').innerHTML=list.length?list.map((r,i)=>'<li class="'+(r.pid===PID?'me':'')+'"><b>'+(i+1)+'</b><span>'+esc(r.name)+(r.wrong?'<small>選錯 '+r.wrong+' 次</small>':'')+'</span><span class="t">'+fmt(r.ms)+'</span></li>').join(''):'<li><span></span><span>'+(tab==='all'?'還沒有人通關第一回到尾聲。':'這一回還沒有成績，搶第一名吧！')+'</span><span></span></li>';
-  $('lbNote').textContent=(tab==='all'?'總成績＝同一輪第一回到尾聲 11 回的成績加總。':'同一位玩家只取最快的一次。')+(ONLINE?'這是線上排行榜，所有玩家共用。':'這是本機排行榜，只記錄在這台裝置上玩過的玩家。');
+  $('lbNote').textContent=(tab==='all'?'總成績＝同一輪第一回到尾聲 10 回的成績加總。':'同一位玩家只取最快的一次。')+(ONLINE?'這是線上排行榜，所有玩家共用。':'這是本機排行榜，只記錄在這台裝置上玩過的玩家。');
 }
 $('lbTabs').onclick=e=>{const b=e.target.closest('button');if(b)openLb(b.dataset.k)};
 function album(){
